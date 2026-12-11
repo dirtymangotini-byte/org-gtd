@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Org GTD</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="../icons/icon48.png">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-star" aria-hidden="true">*</span>
+      <span class="brand-name">Org&nbsp;GTD</span>
+      <span class="file-name" id="fileName">todo.org</span>
+    </div>
+    <div class="search-wrap">
+      <input id="search" class="search" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search headings, tags, body" aria-label="Search headings">
+      <kbd class="search-key">/</kbd>
+    </div>
+    <div class="topbar-actions">
+      <label class="switch" title="Hide DONE headings (H)">
+        <input type="checkbox" id="hideDone" checked>
+        <span>Hide done</span>
+      </label>
+      <button class="btn" id="btnImport" title="Import an .org file">Import</button>
+      <button class="btn" id="btnExport" title="Download the .org file">Export</button>
+      <button class="btn btn-icon" id="btnHelp" title="Keyboard help (?)">?</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav class="sidebar" id="views" aria-label="GTD views"></nav>
+
+    <section class="list-pane">
+      <div class="pane-head">
+        <h1 id="viewTitle">Today</h1>
+        <span class="pane-count" id="viewCount"></span>
+        <span class="pane-today" id="todayLabel"></span>
+      </div>
+      <div class="rows" id="rows" role="listbox" aria-label="Headings" tabindex="0"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <aside class="detail" id="detail" aria-label="Heading details"></aside>
+  </main>
+
+  <div class="key-bubble" id="keyBubble" title="Click for all keys">
+    <kbd>j</kbd><kbd>k</kbd> move <span class="sep">·</span>
+    <kbd>Tab</kbd> fold <span class="sep">·</span>
+    <kbd>t</kbd> todo <span class="sep">·</span>
+    <kbd>?</kbd> keys
+  </div>
+
+  <div class="prompt" id="prompt" hidden>
+    <form id="promptForm" autocomplete="off">
+      <label id="promptLabel" for="promptInput">Date</label>
+      <input type="date" id="promptInput" required>
+      <button class="btn btn-primary" type="submit">Set</button>
+      <button class="btn" type="button" id="promptClear">Clear</button>
+      <button class="btn" type="button" id="promptCancel">Cancel</button>
+    </form>
+  </div>
+
+  <div class="overlay" id="helpOverlay" hidden>
+    <div class="sheet help-sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="sheet-head">
+        <h2 id="helpTitle">Keys</h2>
+        <button class="btn btn-icon" id="helpClose" aria-label="Close help">×</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-col">
+          <h3>Move</h3>
+          <dl>
+            <dt><kbd>j</kbd> <kbd>↓</kbd></dt><dd>Next heading</dd>
+            <dt><kbd>k</kbd> <kbd>↑</kbd></dt><dd>Previous heading</dd>
+            <dt><kbd>g</kbd> <kbd>G</kbd></dt><dd>First / last heading</dd>
+            <dt><kbd>Enter</kbd></dt><dd>Open heading in the detail panel</dd>
+            <dt><kbd>q</kbd></dt><dd>Close the detail panel</dd>
+          </dl>
+          <h3>Fold</h3>
+          <dl>
+            <dt><kbd>Tab</kbd></dt><dd>Fold or unfold the heading</dd>
+            <dt><kbd>Shift</kbd><kbd>Tab</kbd></dt><dd>Fold or unfold all</dd>
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Fold / unfold</dd>
+          </dl>
+          <h3>Edit</h3>
+          <dl>
+            <dt><kbd>e</kbd></dt><dd>Edit the heading title in place</dd>
+            <dt><kbd>c</kbd></dt><dd>Add a child heading</dd>
+            <dt><kbd>a</kbd></dt><dd>Add a heading after this one</dd>
+            <dt><kbd>r</kbd></dt><dd>Refile under another heading</dd>
+            <dt><kbd>Backspace</kbd></dt><dd>Delete heading (press twice)</dd>
+            <dt><kbd>Ctrl</kbd><kbd>Z</kbd></dt><dd>Undo the last change</dd>
+          </dl>
+        </div>
+        <div class="help-col">
+          <h3>State and dates</h3>
+          <dl>
+            <dt><kbd>t</kbd></dt><dd>Cycle TODO / NEXT / WAITING / SOMEDAY / DONE / none</dd>
+            <dt><kbd>x</kbd></dt><dd>Mark DONE with a CLOSED: timestamp</dd>
+            <dt><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd></dt><dd>Set priority [#A] [#B] [#C]</dd>
+            <dt><kbd>0</kbd></dt><dd>Clear priority</dd>
+            <dt><kbd>s</kbd></dt><dd>Set SCHEDULED date (Escape cancels)</dd>
+            <dt><kbd>d</kbd></dt><dd>Set DEADLINE date (Escape cancels)</dd>
+          </dl>
+          <h3>Find and switch</h3>
+          <dl>
+            <dt><kbd>/</kbd></dt><dd>Search all headings</dd>
+            <dt><kbd>H</kbd></dt><dd>Show or hide DONE headings</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Close, clear search, or cancel</dd>
+            <dt><kbd>?</kbd></dt><dd>This help</dd>
+          </dl>
+          <h3>Org syntax</h3>
+          <dl>
+            <dt><kbd>*</kbd></dt><dd>Headline level (one star per level)</dd>
+            <dt><kbd>:tag:</kbd></dt><dd>Tags at the end of a heading</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="help-foot">The file is the source of truth. Every change writes the .org text to chrome.storage.local. Export it at any time.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="refileOverlay" hidden>
+    <div class="sheet refile-sheet" role="dialog" aria-modal="true" aria-labelledby="refileTitle">
+      <div class="sheet-head">
+        <h2 id="refileTitle">Refile under</h2>
+        <button class="btn btn-icon" id="refileClose" aria-label="Close refile">×</button>
+      </div>
+              <input id="refileInput" class="refile-input" type="text" autocomplete="off"
+             placeholder="Type to filter, arrows to move, Enter to pick" aria-label="Filter headings">
+      <div class="refile-list" id="refileList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <input type="file" id="file" accept=".org,.txt,text/plain" hidden>
+
+  <script src="org.js"></script>
+  <script src="gtd.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

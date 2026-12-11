@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Capture - Org GTD</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <form id="captureForm" class="capture-form" autocomplete="off">
+    <div class="head">
+      <span class="star" aria-hidden="true">*</span>
+      <span class="head-title">Capture</span>
+      <span class="head-hint">org syntax</span>
+    </div>
+    <label class="sr-only" for="capture">Heading to capture</label>
+    <textarea id="capture" rows="3" spellcheck="false"
+      placeholder="TODO Call the plumber :home:"></textarea>
+    <div class="form-foot">
+      <span id="status" class="status">Loading the org file...</span>
+      <button type="submit" class="add" title="Save (Enter)">Add</button>
+    </div>
+  </form>
+  <div class="foot">
+    <span id="count">...</span>
+    <a href="#" id="openApp">Open full app</a>
+  </div>
+  <script src="org.js"></script>
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
