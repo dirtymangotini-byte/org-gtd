@@ -1,6 +1,6 @@
 # Install Org GTD on Windows
 
-1. Download `org-gtd.zip` from the [v1 release](https://github.com/dirtymangotini-byte/org-gtd/releases/tag/v1).
+1. Download `org-gtd.zip` from the [v1.0.1 release](https://github.com/dirtymangotini-byte/org-gtd/releases/tag/v1.0.1).
 2. Right-click the zip file and choose **Extract All...**, then **Extract**.
 3. Open Chrome and go to `chrome://extensions`.
 4. Turn on **Developer mode** (top right).

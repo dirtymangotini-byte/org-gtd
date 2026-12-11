@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Org GTD",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A GTD todo tracker that reads and writes one plain .org file, in the style of Emacs Org mode.",
   "permissions": ["storage"],
   "action": {

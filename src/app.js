@@ -452,10 +452,11 @@
   /* ------------------------------ detail ------------------------------ */
 
   function detailPropHtml(node) {
-    if (!node.properties.length) return '';
-    return '<div class="detail-section"><h3>Properties (read only)</h3><table class="props">' +
-      node.properties.map((p) => '<tr><td>' + esc(p.key) + '</td><td>' + esc(p.value) + '</td></tr>').join('') +
-      '</table></div>';
+    if (!Org.hasPropertiesDrawer(node)) return '';
+    const rows = node.properties.length
+      ? node.properties.map((p) => '<tr><td>' + esc(p.key) + '</td><td>' + esc(p.value) + '</td></tr>').join('')
+      : '<tr><td colspan="2">Empty drawer</td></tr>';
+    return '<div class="detail-section"><h3>Properties (read only)</h3><table class="props">' + rows + '</table></div>';
   }
 
   function stateButtons(node) {
@@ -521,8 +522,8 @@
         '</div>' +
       '</div>' +
       '<div class="detail-section"><h3>Body</h3>' +
-        '<textarea class="body-edit" id="bodyEdit" spellcheck="false" placeholder="Body text. Org lines are kept as written.">' + esc(node.body.join('\n')) + '</textarea>' +
-        '<p class="hint-inline">Ctrl+Enter or the button saves. The raw text, including drawers, is kept.</p>' +
+        '<textarea class="body-edit" id="bodyEdit" spellcheck="false" placeholder="Body text. The properties drawer is kept separately.">' + esc(Org.bodyTextForEditing(node)) + '</textarea>' +
+        '<p class="hint-inline">Ctrl+Enter or the button saves. The properties drawer stays out of this text and is kept unchanged.</p>' +
         '<div class="detail-actions"><button type="button" class="btn" data-act="save-body">Save body</button></div>' +
       '</div>' +
       detailPropHtml(node) +
@@ -549,11 +550,11 @@
     const node = byId(state.selId);
     const body = $('#bodyEdit');
     if (!node || !body) return;
-    if (body.value === node.body.join('\n')) {
+    if (body.value === Org.bodyTextForEditing(node)) {
       toast('Body unchanged');
       return;
     }
-    mutate(() => Org.setBody(node, body.value));
+    mutate(() => Org.setBodyText(node, body.value));
     toast('Body saved');
   }
 

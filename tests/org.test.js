@@ -262,6 +262,51 @@ test('setBody writes raw org lines and re-reads properties', () => {
   assert.deepEqual(review.properties, [{ key: 'K', value: 'v' }]);
 });
 
+test('body editing keeps one properties drawer, exactly as it was', () => {
+  const doc = Org.parse(SAMPLE);
+  const node = find(doc, 'Call the plumber');
+
+  const editorText = Org.bodyTextForEditing(node);
+  assert.ok(!editorText.includes(':PROPERTIES:'), 'drawer start is not in the body editor');
+  assert.ok(!editorText.includes(':ID: plumber-1'), 'drawer keys are not in the body editor');
+  assert.ok(editorText.includes('Ask about the valve under the sink.'));
+  assert.equal(Org.hasPropertiesDrawer(node), true);
+
+  Org.setBodyText(node, '  New first line.\n  Second line.');
+  const text = Org.serialize(doc);
+  assert.equal((text.match(/:PROPERTIES:/g) || []).length, 1, 'drawer appears once');
+  assert.equal((text.match(/:ID: plumber-1/g) || []).length, 1, 'drawer key appears once');
+  assert.ok(text.includes(
+    '  :PROPERTIES:\n  :ID: plumber-1\n  :CREATED: [2026-12-01 Tue]\n  :END:\n  New first line.\n  Second line.'
+  ));
+  assert.deepEqual(node.properties, [
+    { key: 'ID', value: 'plumber-1' },
+    { key: 'CREATED', value: '[2026-12-01 Tue]' }
+  ]);
+});
+
+test('typing a drawer into the body cannot replace or duplicate the real one', () => {
+  const doc = Org.parse(SAMPLE);
+  const node = find(doc, 'Call the plumber');
+  Org.setBodyText(node, ':PROPERTIES:\n:EVIL: 1\n:END:\n  Body only.');
+  const text = Org.serialize(doc);
+  assert.equal((text.match(/:PROPERTIES:/g) || []).length, 1);
+  assert.ok(text.includes(':ID: plumber-1'));
+  assert.ok(!text.includes(':EVIL:'));
+  assert.ok(text.includes('  Body only.'));
+});
+
+test('body editing a heading without a drawer adds none', () => {
+  const doc = Org.parse(SAMPLE);
+  const node = find(doc, 'Weekly review');
+  assert.equal(Org.hasPropertiesDrawer(node), false);
+  assert.equal(Org.bodyTextForEditing(node), '  Notes in the body.');
+  Org.setBodyText(node, '  A new note.');
+  const text = Org.serialize(doc);
+  assert.ok(text.includes('  A new note.'));
+  assert.ok(!text.includes(':PROPERTIES:', text.indexOf('* [#B] Weekly review')));
+});
+
 test('day names and date maths are stable', () => {
   assert.equal(Org.dayName('2026-12-11'), 'Fri');
   assert.equal(Org.addDays('2026-12-11', 7), '2026-12-18');

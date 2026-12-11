@@ -1,6 +1,6 @@
 {
   "name": "org-gtd-chrome",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "GTD todo tracker in the style of Emacs Org mode, as a Chrome extension.",
   "scripts": {

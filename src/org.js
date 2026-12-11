@@ -446,6 +446,73 @@
     return node;
   }
 
+  /**
+   * Split the properties drawer out of the body.
+   * lines: the body without the drawer, start: its old index, drawer: its lines.
+   */
+  function splitPropertiesDrawer(bodyLines) {
+    const lines = bodyLines || [];
+    const start = lines.findIndex((line) => DRAWER_START_RE.test(line));
+    if (start < 0) return { lines: lines.slice(), start: -1, drawer: [] };
+    let end = -1;
+    for (let i = start + 1; i < lines.length; i++) {
+      if (DRAWER_END_RE.test(lines[i])) {
+        end = i;
+        break;
+      }
+    }
+    if (end < 0) return { lines: lines.slice(), start: -1, drawer: [] };
+    return {
+      lines: lines.slice(0, start).concat(lines.slice(end + 1)),
+      start,
+      drawer: lines.slice(start, end + 1)
+    };
+  }
+
+  function hasPropertiesDrawer(node) {
+    return splitPropertiesDrawer(node.body).drawer.length > 0;
+  }
+
+  /** Body text for the editor: the drawer is shown on its own instead. */
+  function bodyTextForEditing(node) {
+    return splitPropertiesDrawer(node.body).lines.join('\n');
+  }
+
+  /** Remove every properties drawer from typed lines, so it cannot be broken or copied. */
+  function stripPropertiesDrawers(lines) {
+    const out = [];
+    let inside = false;
+    for (const line of lines) {
+      if (!inside && DRAWER_START_RE.test(line)) {
+        inside = true;
+        continue;
+      }
+      if (inside) {
+        if (DRAWER_END_RE.test(line)) inside = false;
+        continue;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  /**
+   * Replace the editable body text and put the original properties drawer back
+   * at its old place. The drawer can never be edited, broken or duplicated.
+   */
+  function setBodyText(node, text) {
+    const split = splitPropertiesDrawer(node.body);
+    const lines = stripPropertiesDrawers(normalizeText(text).split('\n'));
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    if (split.drawer.length) {
+      const at = split.start < 0 ? lines.length : Math.min(split.start, lines.length);
+      lines.splice(at, 0, ...split.drawer);
+    }
+    node.body = lines;
+    node.properties = parseProperties(lines);
+    return node;
+  }
+
   function makeFreshNode(level, title, opts) {
     opts = opts || {};
     return {
@@ -581,6 +648,10 @@
     setClosed,
     markDone,
     setBody,
+    splitPropertiesDrawer,
+    hasPropertiesDrawer,
+    bodyTextForEditing,
+    setBodyText,
     addChild,
     addSibling,
     removeNode,
