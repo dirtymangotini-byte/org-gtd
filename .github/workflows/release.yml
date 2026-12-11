@@ -1,0 +1,44 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the loadable zip
+        run: |
+          mkdir -p /tmp/build
+          cp -r manifest.json README.md INSTALL.md package.json src icons tests tools /tmp/build/
+          cd /tmp/build
+          zip -q -r -X "$GITHUB_WORKSPACE/org-gtd.zip" .
+
+      - name: Check the zip
+        run: |
+          test -f "$GITHUB_WORKSPACE/org-gtd.zip"
+          unzip -p "$GITHUB_WORKSPACE/org-gtd.zip" manifest.json > /dev/null
+          if unzip -l "$GITHUB_WORKSPACE/org-gtd.zip" | grep -E 'shots/|node_modules/|\.github/'; then
+            echo "The zip must not contain shots, node_modules or .github"
+            exit 1
+          fi
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$GITHUB_WORKSPACE/org-gtd.zip" --clobber
+          else
+            gh release create "$TAG" "$GITHUB_WORKSPACE/org-gtd.zip" \
+              --title "Org GTD $TAG" \
+              --notes "Download org-gtd.zip, extract it, then load the folder in Chrome as an unpacked extension. The steps are in INSTALL.md."
+          fi
